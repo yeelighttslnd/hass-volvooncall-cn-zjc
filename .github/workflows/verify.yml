@@ -1,0 +1,30 @@
+name: 离线校验
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 本地基线布局：volvooncall_cn/ 在根目录；HACS 发布布局：在 custom_components/ 下。
+      # verify.py 会自动探测两种布局，这里按实际存在的目录选择参数。
+      - name: 离线静态校验（verify.py）
+        run: |
+          if [ -d volvooncall_cn ]; then
+            python3 deploy/verify.py volvooncall_cn
+          else
+            python3 deploy/verify.py .
+          fi
+
+      - name: 全量语法编译
+        run: python3 -m compileall -q custom_components
