@@ -18,11 +18,13 @@
 
 ## 安装
 
-### HACS（推荐）
+### HACS（可选路径）
 1. HACS → 集成 → 右上角三点 → 自定义存储库
 2. 填 `https://github.com/yeelighttslnd/hass-volvooncall-cn-zjx` → 类别选「集成」
 3. 下载「Volvo On Call CN (ZJX 维护版)」→ 重启 HA
 4. 设置 → 设备与服务 → 添加集成 → 搜索「Volvo On Call CN」→ 填手机号 + 沃尔沃 App 密码
+
+> 若此前用 HACS 装过上游版（`idreamshen/hass-volvooncall-cn`），请先删旧集成再加入本自定义仓库，避免两套共存冲突。本项目三套生产 HA 目前为手工脚本部署（`deploy/deploy_haos.sh`），HACS 为可选路径，并非现状。
 
 ### 手动安装
 把 `custom_components/volvooncall_cn/` 整个目录放到 HA 的 `custom_components/` 下，重启 HA。
@@ -33,8 +35,9 @@
 
 ## 验证状态（2026-11-28）
 
-- 基线 md5 `b26ce635cd58cb6f2f8ca1cd342e77a1`，真机 `lock.lock` HTTP 200 / 4.6s。
-- 家里 HA 2026.11.3 现网在用；朋友 HA（.125 / XC60）已同步锁车补丁。
+- 基线 md5 `b26ce635cd58cb6f2f8ca1cd342e77a1`；锁车实测 2.6~4.6s，典型 4.6s（`lock.lock` HTTP 200）。
+- 家里 HAOS 已于 2026-11-28 21:51 切至 fork `2.5.1-zjx`（备份 `volvooncall_cn.bak-20261128-215120`）。
+- 朋友 HA（.125 / XC60）仍为上游 v2.5.0 + 手工覆盖补丁，未切本 fork；上游/第三方发新版经 HACS 更新会冲掉，需重打补丁或切本 fork。
 - 离线静态检查（compileall + manifest 校验）见 `deploy/verify.py`。
 
 ## 注意事项
