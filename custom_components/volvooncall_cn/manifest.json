@@ -1,0 +1,22 @@
+{
+    "domain": "volvooncall_cn",
+    "name": "Volvo On Call CN (ZJX 维护版)",
+    "codeowners": [
+      "@idreamshen",
+      "@chliny",
+      "@yeelighttslnd"
+    ],
+    "config_flow": true,
+    "dependencies": [],
+    "issue_tracker": "https://github.com/yeelighttslnd/hass-volvooncall-cn-zjx/issues",
+    "documentation": "https://github.com/yeelighttslnd/hass-volvooncall-cn-zjx",
+    "iot_class": "cloud_polling",
+    "requirements": [
+        "grpcio>=1.67.1",
+        "grpcio-tools>=1.67.1"
+    ],
+    "version": "2.5.1-zjx",
+    "loggers": [
+        "volvooncall_cn"
+    ]
+}
