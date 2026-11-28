@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""离线静态校验：确认待发布目录的补丁齐全、manifest 合规、可编译。
+运行：python3 verify.py <目录>
+支持两种布局（自动探测）：
+  A) 集成目录本身：  .../volvooncall_cn/{manifest.json,volvooncall_cn.py,...}，LICENSE 在其上一级
+  B) HACS 发布根目录：.../repo/{custom_components/volvooncall_cn/,LICENSE,hacs.json,...}
+不连任何 HA、不下发任何车控/灯控指令。
+"""
+import sys, os, json, hashlib, py_compile, glob
+
+PUBLIC_MAINTAINER = "@yeelighttslnd"  # 仅接受公开发布账号；内部占位 @zjx-maintainer 不再接受
+
+def locate(arg):
+    """返回 (component_dir, license_path)。"""
+    d = os.path.abspath(arg)
+    # 布局 B：传入的是发布根，集成在 custom_components/volvooncall_cn 下
+    nested = os.path.join(d, "custom_components", "volvooncall_cn")
+    if os.path.isfile(os.path.join(nested, "manifest.json")):
+        return nested, os.path.join(d, "LICENSE")
+    # 布局 A：传入的就是集成目录，LICENSE 在上一级
+    return d, os.path.join(os.path.dirname(d), "LICENSE")
+
+def main():
+    if len(sys.argv) < 2:
+        print("用法: python3 verify.py <集成目录或发布根目录>"); return 2
+    d, license_path = locate(sys.argv[1])
+    fails, passes = [], []
+    def check(cond, msg):
+        (passes if cond else fails).append(msg)
+
+    # 1. 关键文件
+    for f in ["manifest.json", "volvooncall_cn.py", "__init__.py", "lock.py"]:
+        check(os.path.isfile(os.path.join(d, f)), f"文件存在: {f}")
+    check(os.path.isfile(license_path), "文件存在: LICENSE (MIT 合规)")
+
+    # 2. manifest
+    mf = os.path.join(d, "manifest.json")
+    if os.path.isfile(mf):
+        m = json.load(open(mf, encoding="utf-8"))
+        check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
+        check(m.get("version") == "2.5.1-zjx", f"版本号 = 2.5.1-zjx (实际 {m.get('version')})")
+        co = m.get("codeowners", [])
+        check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
+        check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
+
+    # 3. 锁车补丁（核心）
+    voc = os.path.join(d, "volvooncall_cn.py")
+    src = open(voc, encoding="utf-8").read() if os.path.isfile(voc) else ""
+    check("lockType=LockType.LOCK)" in src and "LOCK_REDUCED_GUARD" not in src,
+          "锁车补丁: door_lock 用 LockType.LOCK 且全文无 LOCK_REDUCED_GUARD")
+    check("engineStartTime.seconds" in src and "engineEndTime.seconds" in src,
+          "远程启动时间戳补丁在位")
+    check("async def _grpc_first" in src, "gRPC 首包函数在位")
+    md5 = hashlib.md5(src.encode()).hexdigest() if src else "-"
+    check(md5 == "b26ce635cd58cb6f2f8ca1cd342e77a1", f"volvooncall_cn.py md5 = b26ce635 (实际 {md5})")
+
+    # 4. 语法编译
+    errs = []
+    for py in glob.glob(os.path.join(d, "**", "*.py"), recursive=True):
+        try:
+            py_compile.compile(py, doraise=True)
+        except Exception as e:
+            errs.append(f"{os.path.relpath(py, d)}: {e}")
+    check(not errs, f"全部 .py 可编译 (错误 {len(errs)} 处)" + (": " + "; ".join(errs[:3]) if errs else ""))
+
+    print(f"=== 校验结果: PASS {len(passes)} / FAIL {len(fails)} ===")
+    for p in passes: print("  PASS", p)
+    for f in fails: print("  FAIL", f)
+    return 0 if not fails else 1
+
+if __name__ == "__main__":
+    sys.exit(main())
