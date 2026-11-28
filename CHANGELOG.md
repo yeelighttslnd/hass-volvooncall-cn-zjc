@@ -18,7 +18,7 @@
   `lockType=LockType.LOCK_REDUCED_GUARD` 改为 `LockType.LOCK`。
   原参数导致部分中国区车机（朋友 XC60 `lyvuel1d8pb280771`）返回
   `Car does not support remote lock type: LOCK_REDUCED_GUARD` → 锁车必失败。
-  真机实测：修复前 `lock.lock` 必返 500，修复后 HTTP 200 / 2.6~4.6s。
+  真机实测：修复前 `lock.lock` 必返 500，修复后实测 2.6~4.6s，典型 4.6s（HTTP 200）。
   上游 v2.5.0 与第三方活跃 fork v3.2.2 **均未修此项**。
 - **远程启动时间属性异常**：`volvooncall_cn.py:670` 的
   `engine_remote_start_time/end_time` 由 `engine_status.engineStartTimestamp /
