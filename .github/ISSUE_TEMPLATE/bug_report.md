@@ -10,7 +10,7 @@ assignees: ''
 
 ### 环境信息（必填）
 - HA 版本（设置 → 关于）：
-- 本集成 manifest 版本（如 `2.5.1-zjx`）：
+- 本集成 manifest 版本（如 `2.5.4-zjx`，在 `custom_components/volvooncall_cn/manifest.json` 里看）：
 - 集成目录 md5（在 HA 上执行 `md5sum custom_components/volvooncall_cn/volvooncall_cn.py`）：
 - 部署方式：手工脚本 / HACS / 其他：
 - 车辆品牌型号 / 年款：
