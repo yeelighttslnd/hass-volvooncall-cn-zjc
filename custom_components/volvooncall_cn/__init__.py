@@ -4,6 +4,7 @@ import asyncio
 from datetime import datetime
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import slugify  # 2026-11-29: entity_id 必须小写（2027.2 起拒绝大写 VIN）
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -472,7 +473,9 @@ class VolvoEntity(CoordinatorEntity):
         super().__init__(coordinator, context=idx)
         self.idx = idx
         self.metaMapKey = metaMapKey
-        self.entity_id = f"{platform}.{self.coordinator.data[self.idx].vin}_{metaMap[self.metaMapKey]['entity_id']}"
+        # 2026-11-29: VIN 大写直接拼进 entity_id 会被 HA 判为非法，2027.2 起拒绝。
+        # slugify 结果与原 registry 小写 entity_id 一致（已实测），不破坏引用。
+        self.entity_id = f"{platform}.{slugify(self.coordinator.data[self.idx].vin)}_{metaMap[self.metaMapKey]['entity_id']}"
 
     @property
     def icon(self):
