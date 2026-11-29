@@ -486,14 +486,15 @@ class VolvoEntity(CoordinatorEntity):
         return metaMap[self.metaMapKey]["device_class"]
 
     @property
-    def device_info(self) -> DeviceInfo:
-        """Return a inique set of attributes for each vehicle."""
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.coordinator.data[self.idx].vin)},
-            name="Volvo " + self.coordinator.data[self.idx].series_name,
-            model=self.coordinator.data[self.idx].series_name + " " + self.coordinator.data[self.idx].model_name,
-            manufacturer="Volvo",
-        )
+    def device_info(self) -> DeviceInfo | None:
+        """Return device info.
+
+        2026-11-29: 车辆实体不挂到 HA 设备。设备详情页会列出该设备下所有实体
+        （含 hidden_by=user 的隐藏实体）并暴露「解锁/按下」等操作入口；
+        不归属设备即可从设备页彻底移除车辆控制入口，防止家里控制面板误操作。
+        车辆仍可通过微信网关 entity_id + /api/services 正常控制（不受影响）。
+        """
+        return None
 
     @property
     def unique_id(self) -> str:
