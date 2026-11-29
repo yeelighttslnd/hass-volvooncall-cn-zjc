@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.3-zjx", f"版本号 = 2.5.3-zjx (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.4-zjx", f"版本号 = 2.5.4-zjx (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
