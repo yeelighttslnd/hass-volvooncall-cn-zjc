@@ -1,4 +1,4 @@
-# Changelog — Volvo On Call CN（ZJX 维护版）
+# Changelog — Volvo On Call CN（ZJC 维护版）
 
 本 fork 基于 `idreamshen/hass-volvooncall-cn` v2.5.0（MIT，Copyright © 2023 ChenHsingYu），
 在原作者工作之上做定点修复。保留原 LICENSE 与原作者署名，遵守 MIT 许可证。
@@ -7,6 +7,25 @@
 （小老头 / 小白 / 朋友小沃宝）依赖的几个真实 bug 上游未修，故自行接棒。
 
 ---
+
+## 2.5.4-zjx（2026-11-29）
+
+- 显示名 `Volvo On Call CN (ZJXY 维护版)` → `(ZJC 维护版)`（ZJC = 张建仓，主人名字缩写）。
+- 无功能变化，与 2.5.3 完全一致。本地 19/19、CI 19/19 全绿。
+
+## 2.5.3-zjx（2026-11-29）
+
+- **车实体不挂 HA 设备**：`VolvoEntity.device_info` 返回 `None`。HA 设备详情页会列出该设备下所有实体（含隐藏的）并暴露解锁/开关入口，仅靠 `hidden_by` 挡不住；不挂设备后设备页无车卡、无车控入口（防家里控制面板误操作）。
+- **微信/网关控车不受影响**：走 `entity_id + /api/services` 直控，与设备归属无关。
+- 显示名 ZJX → ZJXY（张家小院拼音首字母）。
+- `deploy_haos.sh` 备份目录移到 `custom_components/` 之外（`_integration_backups/`），避免 HA 把备份当集成扫描报 setup failed。
+- `verify.py` 新增 2 项"不挂设备"断言，防回退。
+
+## 2.5.2-zjx（2026-11-29）
+
+- **entity_id 小写化**：`VolvoEntity.__init__` 用 `slugify(vin)` 生成 entity_id（原为裸大写 VIN 直拼）。HA `helpers.frame` 明确警告大写 entity_id 在 2027.2 起拒绝；当前靠 HA 自动转小写维持，本版彻底根治。
+- 实测 `slugify(VIN)` 与 registry 中现有小写 entity_id 完全一致（如 `YV1LFH5F5R1180083` → `yv1lfh5f5r1180083`），**entity_id 值不变、不破坏任何自动化/脚本/微信引用**。
+- `verify.py` 新增 3 项小写补丁断言；本地 17/17、CI 17/17 全绿。
 
 ## 2.5.1-zjx（2026-11-28）
 
