@@ -1,5 +1,5 @@
 #!/bin/sh
-# 部署 ZJX 维护版到家里 HAOS（有 SSH，端口 22222）。
+# 部署 ZJC 维护版到家里 HAOS（有 SSH，端口 22222）。
 # 默认 DRY-RUN 只打印不执行。真执行需显式 APPLY=1。
 # 用法：
 #   sh deploy_haos.sh                        # 预演
@@ -17,7 +17,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 SSH="ssh -o StrictHostKeyChecking=no -i $SSH_KEY -p $PORT $HAOS"
 SCP="scp -o StrictHostKeyChecking=no -i $SSH_KEY -P $PORT"
 
-echo "=== Volvo On Call CN ZJX 维护版 部署脚本 ==="
+echo "=== Volvo On Call CN ZJC 维护版 部署脚本 ==="
 echo "目标: $HAOS:$REMOTE_DIR"
 echo "本地: $LOCAL_ROOT/volvooncall_cn"
 echo "模式: $([ "${APPLY:-0}" = 1 ] && echo APPLY || echo DRY-RUN) / $([ "${ROLLBACK:-0}" = 1 ] && echo ROLLBACK || echo DEPLOY)"
