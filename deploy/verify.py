@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.1-zjx", f"版本号 = 2.5.1-zjx (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.2-zjx", f"版本号 = 2.5.2-zjx (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -54,6 +54,16 @@ def main():
     check("async def _grpc_first" in src, "gRPC 首包函数在位")
     md5 = hashlib.md5(src.encode()).hexdigest() if src else "-"
     check(md5 == "b26ce635cd58cb6f2f8ca1cd342e77a1", f"volvooncall_cn.py md5 = b26ce635 (实际 {md5})")
+
+    # 3b. entity_id 小写补丁（2026-11-29，2027.2 起拒绝大写 VIN）
+    init_src = open(os.path.join(d, "__init__.py"), encoding="utf-8").read() \
+        if os.path.isfile(os.path.join(d, "__init__.py")) else ""
+    check("from homeassistant.util import slugify" in init_src,
+          "entity_id 小写补丁: 已 import slugify")
+    check("slugify(self.coordinator.data[self.idx].vin)" in init_src,
+          "entity_id 小写补丁: VIN 经 slugify 生成 (2027.2 兼容)")
+    check("f\"{platform}.{self.coordinator.data[self.idx].vin}_" not in init_src,
+          "entity_id 小写补丁: 无残留裸大写 VIN 拼接")
 
     # 4. 语法编译
     errs = []
