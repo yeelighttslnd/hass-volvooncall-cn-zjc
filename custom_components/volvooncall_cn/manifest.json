@@ -1,6 +1,6 @@
 {
     "domain": "volvooncall_cn",
-    "name": "Volvo On Call CN (ZJXY 维护版)",
+    "name": "Volvo On Call CN (ZJC 维护版)",
     "codeowners": [
       "@idreamshen",
       "@chliny",
@@ -15,7 +15,7 @@
         "grpcio>=1.67.1",
         "grpcio-tools>=1.67.1"
     ],
-    "version": "2.5.3-zjx",
+    "version": "2.5.4-zjx",
     "loggers": [
         "volvooncall_cn"
     ]
