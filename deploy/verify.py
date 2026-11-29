@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.2-zjx", f"版本号 = 2.5.2-zjx (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.3-zjx", f"版本号 = 2.5.3-zjx (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -64,6 +64,12 @@ def main():
           "entity_id 小写补丁: VIN 经 slugify 生成 (2027.2 兼容)")
     check("f\"{platform}.{self.coordinator.data[self.idx].vin}_" not in init_src,
           "entity_id 小写补丁: 无残留裸大写 VIN 拼接")
+
+    # 3c. 不挂设备补丁（2026-11-29，设备详情页会暴露隐藏实体的操作入口）
+    check("def device_info(self) -> DeviceInfo | None:" in init_src and "return None" in init_src,
+          "不挂设备补丁: device_info 返回 None（设备页无车控入口）")
+    check("identifiers={(DOMAIN, self.coordinator.data[self.idx].vin)}" not in init_src,
+          "不挂设备补丁: 无残留设备 identifiers 注册")
 
     # 4. 语法编译
     errs = []
