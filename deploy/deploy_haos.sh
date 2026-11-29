@@ -39,7 +39,7 @@ fi
 
 echo "=== 将执行步骤 ==="
 echo "1) 本地打包 + 校验 volvooncall_cn.py md5 应=b26ce635..."
-echo "2) 远端备份 -> ${BAK_DIR}/volvooncall_cn.bak-$STAMP（custom_components 之外）"
+echo "2) 远端备份 -> ${BAK_DIR}/volvooncall_cn.bak-${STAMP} (custom_components 之外)"
 echo "3) scp 归档到 /tmp，远端解到临时目录并校验 md5"
 echo "4) 原子替换 $REMOTE_DIR"
 echo "5) ha core restart"
