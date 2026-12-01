@@ -14,6 +14,21 @@ from .volvooncall_cn import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
+# 2026-12-02 v2.5.5-zjc 电池只读传感器（全只读）
+BATTERY_SENSORS = [
+    "battery_level",
+    "battery_estimated_range",
+    "battery_charge_time_full",
+    "charging_power",
+    "battery_energy_consumption",
+]
+CHARGING_STATUS_TEXT = {
+    0: "未充电",
+    1: "充电中",
+    2: "已充满",
+    7: "放电中",
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -32,6 +47,10 @@ async def async_setup_entry(
         entities.append(VolvoSensor(coordinator, idx, "service_warning_msg"))
         entities.append(VolvoConnectionStatusSensor(coordinator, idx, "connection_status"))
         # entities.append(VolvoSensor(coordinator, idx, "fuel_amount_level"))
+        # 2026-12-02 v2.5.5-zjc 电池只读传感器
+        for key in BATTERY_SENSORS:
+            entities.append(VolvoSensor(coordinator, idx, key))
+        entities.append(ChargingStatusSensor(coordinator, idx, "charging_status"))
 
     async_add_entities(entities)
 
@@ -61,6 +80,17 @@ class VolvoSensor(VolvoEntity, SensorEntity):
         # Set entity_category if defined in metaMap
         if "entity_category" in metaMap[self.metaMapKey]:
             self._attr_entity_category = metaMap[self.metaMapKey]["entity_category"]
+        self.async_write_ha_state()
+
+
+class ChargingStatusSensor(VolvoSensor):
+    """充电状态：数字枚举映射为可读中文（只读）。"""
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        raw = self.coordinator.data[self.idx].get(self.metaMapKey)
+        self._attr_native_value = CHARGING_STATUS_TEXT.get(raw, f"未知({raw})")
+        self._attr_native_unit_of_measurement = None
         self.async_write_ha_state()
 
 

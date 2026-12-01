@@ -9,7 +9,7 @@
 """
 import sys, os, json, hashlib, py_compile, glob
 
-PUBLIC_MAINTAINER = "@yeelighttslnd"  # 仅接受公开发布账号；内部占位 @zjx-maintainer 不再接受
+PUBLIC_MAINTAINER = "@yeelighttslnd"  # 仅接受公开发布账号；内部占位 @zjc-maintainer 不再接受
 
 def locate(arg):
     """返回 (component_dir, license_path)。"""
@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.4-zjx", f"版本号 = 2.5.4-zjx (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.5-zjc", f"版本号 = 2.5.5-zjc (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -53,7 +53,7 @@ def main():
           "远程启动时间戳补丁在位")
     check("async def _grpc_first" in src, "gRPC 首包函数在位")
     md5 = hashlib.md5(src.encode()).hexdigest() if src else "-"
-    check(md5 == "b26ce635cd58cb6f2f8ca1cd342e77a1", f"volvooncall_cn.py md5 = b26ce635 (实际 {md5})")
+    check(md5 == "93f50fda0c22c000da2a2b0f7e659e52", f"volvooncall_cn.py md5 = 93f50fda (实际 {md5})")
 
     # 3b. entity_id 小写补丁（2026-11-29，2027.2 起拒绝大写 VIN）
     init_src = open(os.path.join(d, "__init__.py"), encoding="utf-8").read() \
@@ -70,6 +70,16 @@ def main():
           "不挂设备补丁: device_info 返回 None（设备页无车控入口）")
     check("identifiers={(DOMAIN, self.coordinator.data[self.idx].vin)}" not in init_src,
           "不挂设备补丁: 无残留设备 identifiers 注册")
+
+    # 3d. 电池只读补丁（2026-12-02 v2.5.5-zjc）
+    check("from .proto.battery_pb2_grpc import BatteryServiceStub" in src,
+          "电池补丁: 已 import BatteryServiceStub")
+    check("async def _parse_battery" in src and "self._parse_battery]" in src,
+          "电池补丁: _parse_battery 已加入 update TaskGroup")
+    check(os.path.isfile(os.path.join(d, "proto", "battery_pb2.py")),
+          "电池补丁: proto/battery_pb2.py 存在")
+    check('"charger_connected": {' in init_src,
+          "电池补丁: metaMap 含 charger_connected")
 
     # 4. 语法编译
     errs = []

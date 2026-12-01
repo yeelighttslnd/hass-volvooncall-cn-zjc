@@ -8,14 +8,14 @@
     ],
     "config_flow": true,
     "dependencies": [],
-    "issue_tracker": "https://github.com/yeelighttslnd/hass-volvooncall-cn-zjx/issues",
-    "documentation": "https://github.com/yeelighttslnd/hass-volvooncall-cn-zjx",
+    "issue_tracker": "https://github.com/yeelighttslnd/hass-volvooncall-cn-zjc/issues",
+    "documentation": "https://github.com/yeelighttslnd/hass-volvooncall-cn-zjc",
     "iot_class": "cloud_polling",
     "requirements": [
         "grpcio>=1.67.1",
         "grpcio-tools>=1.67.1"
     ],
-    "version": "2.5.4-zjx",
+    "version": "2.5.5-zjc",
     "loggers": [
         "volvooncall_cn"
     ]

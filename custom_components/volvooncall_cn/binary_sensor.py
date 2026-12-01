@@ -42,6 +42,8 @@ async def async_setup_entry(
         entities.append(VolvoSensor(coordinator, idx, "front_right_tyre_pressure_warning"))
         entities.append(VolvoSensor(coordinator, idx, "rear_left_tyre_pressure_warning"))
         entities.append(VolvoSensor(coordinator, idx, "rear_right_tyre_pressure_warning"))
+        # 2026-12-02 v2.5.5-zjc 电池只读：插枪状态
+        entities.append(VolvoSensor(coordinator, idx, "charger_connected"))
 
     async_add_entities(entities)
 

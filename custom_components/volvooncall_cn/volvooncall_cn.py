@@ -13,6 +13,9 @@ from .proto.health_pb2_grpc import HealthServiceStub
 from .proto.health_pb2 import GetHealthReq, GetHealthResp, HealthStatus
 from .proto.fuel_pb2_grpc import FuelServiceStub
 from .proto.fuel_pb2 import GetFuelReq, GetFuelResp
+# 2026-12-02 v2.5.5-zjc：新增 BatteryService（只读电量/插枪/充电状态/功率，不下发任何控制）
+from .proto.battery_pb2_grpc import BatteryServiceStub
+from .proto.battery_pb2 import GetBatteryRequest, GetBatteryResponse
 from .proto.invocation_pb2_grpc import InvocationServiceStub
 from .proto.invocation_pb2 import invocationHead, invocationStatus, invocationControlType, invocationCommResp
 from .proto.invocation_pb2 import windowControlReq
@@ -129,6 +132,17 @@ class VehicleAPI(VehicleBaseAPI):
         metadata: list = [("vin", vin)]
         res = GetFuelResp()
         _resp = await _grpc_first(stub.GetFuel, req, metadata)
+        for res in ([_resp] if _resp is not None else []):
+            break
+        return res
+
+    async def get_battery(self, vin) -> GetBatteryResponse:
+        """只读：调 BatteryService.GetLatestBattery 读电量/插枪/充电状态/功率。不下发任何控制。"""
+        stub = BatteryServiceStub(self.channel)
+        req = GetBatteryRequest(vin=vin)
+        metadata: list = [("vin", vin)]
+        res = GetBatteryResponse()
+        _resp = await _grpc_first(stub.GetLatestBattery, req, metadata)
         for res in ([_resp] if _resp is not None else []):
             break
         return res
@@ -388,6 +402,15 @@ class Vehicle(object):
         self.rear_right_tyre_pressure_warning = False
         self.nickname = ""
 
+        # 2026-12-02 v2.5.5-zjc 电池只读属性（全部只读，不给任何控制入口）
+        self.battery_level = 0.0            # 电量百分比 %
+        self.battery_estimated_range = 0    # 预估续航 km
+        self.battery_charge_time_full = 0   # 充满剩余分钟
+        self.charger_connected = False      # 是否插枪（chargerConnectionStatus in (1,3)）
+        self.charging_status = 0            # 0未充 1充电中 2已充满 7放电
+        self.charging_power = 0             # 充电功率 W
+        self.battery_energy_consumption = 0.0  # 平均能耗 kWh/100km
+
         # Caching infrastructure for resilience
         self._cache: Dict[str, Any] = {}  # Stores last known good values
         self._cache_timestamp: Dict[str, dt] = {}  # Timestamps for each data source
@@ -402,6 +425,7 @@ class Vehicle(object):
             "availability": True,
             "engine_status": True,
             "preference": True,
+            "battery": True,  # 2026-12-02 v2.5.5-zjc 电池只读
         }
 
 
@@ -507,6 +531,35 @@ class Vehicle(object):
             # Try to restore from cache
             if not self._restore_from_cache("exterior"):
                 _LOGGER.warning(f"No cache available for exterior data on VIN {self.vin}")
+            return
+
+    async def _parse_battery(self):
+        """2026-12-02 v2.5.5-zjc：读电量/插枪/充电状态/功率。
+        纯只读，无任何控制下发；失败时回退缓存，不影响其它数据源。"""
+        try:
+            bat_resp = await self._api.get_battery(self.vin)
+            if bat_resp is None or not bat_resp.HasField("battery"):
+                raise ValueError("no battery data in response")
+            b = bat_resp.battery
+            # chargerConnectionStatus: 1=connected_ac(已插枪), 3=connected_dc
+            # chargingStatus: 0=not_charging 1=charging 2=complete 7=discharging
+            data = {
+                "battery_level": round(b.batteryChargeLevelPercentage, 1),
+                "battery_estimated_range": b.estimatedDistanceToEmptyKm,
+                "battery_charge_time_full": b.estimatedChargingTimeToFullMinutes,
+                "charger_connected": b.chargerConnectionStatus in (1, 3),
+                "charging_status": b.chargingStatus,
+                "charging_power": b.chargingPowerWatts,
+                "battery_energy_consumption": round(b.averageEnergyConsumptionKwhPer100Km, 2),
+            }
+            for key, value in data.items():
+                setattr(self, key, value)
+            self._save_to_cache("battery", data)
+        except Exception as err:
+            _LOGGER.error(f"Failed to parse battery for VIN {self.vin}: {err}")
+            self._data_source_status["battery"] = False
+            if not self._restore_from_cache("battery"):
+                _LOGGER.warning(f"No cache available for battery data on VIN {self.vin}")
             return
 
     async def _parse_health(self):
@@ -722,7 +775,8 @@ class Vehicle(object):
             funcs = [self._parse_exterior, self._parse_odometer,
                      self._parse_fuel, self._parse_availability,
                      self._parse_location, self._parse_engine_status,
-                     self._parse_health, self._parse_car_preference]
+                     self._parse_health, self._parse_car_preference,
+                     self._parse_battery]  # 2026-12-02 v2.5.5-zjc 电池只读
             for runf in funcs:
                 task = tg.create_task(runf())
                 tasks.append(task)

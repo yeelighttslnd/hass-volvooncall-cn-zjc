@@ -464,6 +464,60 @@ metaMap = {
         "entity_id": "connection_status",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
+    # ===== 2026-12-02 v2.5.5-zjc 电池只读传感器（全只读；_bat 后缀对齐微信车况读取）=====
+    "battery_level": {
+        "name": "电池电量 (Battery)",
+        "device_class": "battery",
+        "icon": "mdi:battery",
+        "unit": "%",
+        "entity_id": "battery_level_bat",
+        "state_class": "measurement",
+    },
+    "battery_estimated_range": {
+        "name": "电池续航 (Battery)",
+        "device_class": None,
+        "icon": "mdi:map-marker-distance",
+        "unit": "km",
+        "entity_id": "battery_estimated_range_bat",
+        "state_class": "measurement",
+    },
+    "battery_charge_time_full": {
+        "name": "充满剩余时间 (Battery)",
+        "device_class": "duration",
+        "icon": "mdi:timer",
+        "unit": "min",
+        "entity_id": "battery_charge_time_full_bat",
+    },
+    "charging_power": {
+        "name": "充电功率 (Battery)",
+        "device_class": "power",
+        "icon": "mdi:flash",
+        "unit": "W",
+        "entity_id": "charging_power_bat",
+        "state_class": "measurement",
+    },
+    "battery_energy_consumption": {
+        "name": "平均能耗 (Battery)",
+        "device_class": None,
+        "icon": "mdi:lightning-bolt",
+        "unit": "kWh/100km",
+        "entity_id": "battery_energy_consumption_bat",
+        "state_class": "measurement",
+    },
+    "charger_connected": {
+        "name": "已插枪 (Battery)",
+        "device_class": "plug",
+        "icon": "mdi:ev-plug-type2",
+        "unit": None,
+        "entity_id": "charger_connected_bat",
+    },
+    "charging_status": {
+        "name": "充电状态 (Battery)",
+        "device_class": None,
+        "icon": "mdi:battery-charging",
+        "unit": None,
+        "entity_id": "charging_status_bat",
+    },
 }
 
 
