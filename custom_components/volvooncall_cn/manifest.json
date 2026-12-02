@@ -15,7 +15,7 @@
         "grpcio>=1.67.1",
         "grpcio-tools>=1.67.1"
     ],
-    "version": "2.5.7-zjc",
+    "version": "2.5.8-zjc",
     "loggers": [
         "volvooncall_cn"
     ]

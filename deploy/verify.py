@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.7-zjc", f"版本号 = 2.5.7-zjc (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.8-zjc", f"版本号 = 2.5.8-zjc (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -90,6 +90,13 @@ def main():
           "新鲜度补丁: 时间戳取自 _cache_timestamp 且限定电池实体")
     check("2: \"未充电\"" in sensor_src and "3: \"已充满\"" in sensor_src,
           "充电状态补丁: chargingStatus 2=未充电/3=已充满（非 2=已充满）")
+
+    # 3f. 插枪状态新鲜度属性（2026-12-02 v2.5.8-zjc）
+    binary_src = open(os.path.join(d, "binary_sensor.py"), encoding="utf-8").read() \
+        if os.path.isfile(os.path.join(d, "binary_sensor.py")) else ""
+    check('self.metaMapKey != "charger_connected"' in binary_src
+          and 'data_updated_at' in binary_src and '_cache_timestamp' in binary_src,
+          "插枪新鲜度补丁: binary_sensor 仅对 charger_connected 返回新鲜度")
 
     # 4. 语法编译
     errs = []

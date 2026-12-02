@@ -65,7 +65,34 @@ class VolvoSensor(VolvoEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         """Handle updated data from the coordinator."""
-        return self.coordinator.data[self.idx].get(self.metaMapKey)
+        data = self.coordinator.data
+        if not data or self.idx >= len(data):
+            return None
+        return data[self.idx].get(self.metaMapKey)
+
+    @property
+    def extra_state_attributes(self):
+        """插枪状态数据新鲜度（v2.5.8-zjc，2026-12-02）。
+
+        仅对 charger_connected 返回。_cache_timestamp["battery"] 只在
+        _parse_battery 真实拉取成功时经 _save_to_cache 更新，缓存回退不刷新，
+        因此精确反映"电池数据最后一次真正从车端读到的时刻"，供下游识别陈旧数据。
+        车门/窗/警告等其他 binary_sensor 返回空，不受影响。
+        """
+        if self.metaMapKey != "charger_connected":
+            return {}
+        data = self.coordinator.data
+        if not data or self.idx >= len(data):
+            return {}
+        vehicle = data[self.idx]
+        attrs = {}
+        cache_ts = (getattr(vehicle, "_cache_timestamp", None) or {}).get("battery")
+        if cache_ts is not None:
+            attrs["data_updated_at"] = cache_ts.isoformat()
+        status = getattr(vehicle, "_data_source_status", None) or {}
+        if "battery" in status:
+            attrs["data_source_ok"] = bool(status["battery"])
+        return attrs
 
 
 class VolvoWindowSensor(VolvoSensor):

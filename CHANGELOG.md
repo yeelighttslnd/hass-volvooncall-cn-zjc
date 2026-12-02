@@ -8,6 +8,12 @@
 
 ---
 
+## 2.5.8-zjc（2026-12-02）
+
+- **插枪状态补数据新鲜度属性**：`charger_connected`（`charger_connected_bat`）此前是唯一没有 `data_updated_at`/`data_source_ok` 的电池实体，下游无法判断插枪状态是否为缓存旧值。本次与 6 个 battery sensor 对齐，同样从 `_cache_timestamp["battery"]` 取时间戳（只在真实拉取成功时刷新，缓存回退不刷新），仅对插枪实体返回，车门/窗/警告等其他 binary_sensor 不受影响。
+- `is_on` 加边界保护：coordinator 数据为空或索引越界时返回 `None`（unknown），不再抛 IndexError。
+- `verify.py` 新增防回退断言，锁定插枪新鲜度补丁。
+
 ## 2.5.7-zjc（2026-12-02）
 
 - **修正 `chargingStatus` 中文映射错误**：旧版把 `2` 写成"已充满"，真机上出现"电量 15% 却报已充满"的错误播报。
