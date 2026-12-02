@@ -69,6 +69,31 @@ class VolvoSensor(VolvoEntity, SensorEntity):
         """Pass coordinator to CoordinatorEntity."""
         super().__init__(coordinator, idx, metaMapKey, Platform.SENSOR)
 
+    @property
+    def extra_state_attributes(self):
+        """电池数据新鲜度诊断（v2.5.6-zjc，2026-12-02）。
+
+        仅对电池类实体返回。_cache_timestamp["battery"] 只在 _parse_battery
+        真实拉取成功时经 _save_to_cache 更新；拉取失败走 _restore_from_cache
+        回退时不会刷新它。因此它精确反映"这批电池数据最后一次真正从车端读到
+        的时刻"，供下游识别陈旧数据，避免把缓存旧值当成实时值播报。
+        油量/里程/连接状态等非电池实体返回空，不受影响。
+        """
+        if self.metaMapKey not in BATTERY_SENSORS and self.metaMapKey != "charging_status":
+            return {}
+        data = self.coordinator.data
+        if not data or self.idx >= len(data):
+            return {}
+        vehicle = data[self.idx]
+        attrs = {}
+        cache_ts = (getattr(vehicle, "_cache_timestamp", None) or {}).get("battery")
+        if cache_ts is not None:
+            attrs["data_updated_at"] = cache_ts.isoformat()
+        status = getattr(vehicle, "_data_source_status", None) or {}
+        if "battery" in status:
+            attrs["data_source_ok"] = bool(status["battery"])
+        return attrs
+
     @callback
     def _handle_coordinator_update(self) -> None:
         """Handle updated data from the coordinator."""

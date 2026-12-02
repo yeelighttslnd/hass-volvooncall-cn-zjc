@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.5-zjc", f"版本号 = 2.5.5-zjc (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.6-zjc", f"版本号 = 2.5.6-zjc (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -80,6 +80,14 @@ def main():
           "电池补丁: proto/battery_pb2.py 存在")
     check('"charger_connected": {' in init_src,
           "电池补丁: metaMap 含 charger_connected")
+
+    # 3e. 数据新鲜度属性（2026-12-02 v2.5.6-zjc）
+    sensor_src = open(os.path.join(d, "sensor.py"), encoding="utf-8").read() \
+        if os.path.isfile(os.path.join(d, "sensor.py")) else ""
+    check("def extra_state_attributes" in sensor_src and 'data_updated_at' in sensor_src,
+          "新鲜度补丁: sensor.py 暴露 data_updated_at")
+    check('_cache_timestamp' in sensor_src and 'BATTERY_SENSORS' in sensor_src,
+          "新鲜度补丁: 时间戳取自 _cache_timestamp 且限定电池实体")
 
     # 4. 语法编译
     errs = []
