@@ -8,6 +8,14 @@
 
 ---
 
+## 2.5.7-zjc（2026-12-02）
+
+- **修正 `chargingStatus` 中文映射错误**：旧版把 `2` 写成"已充满"，真机上出现"电量 15% 却报已充满"的错误播报。
+  - 正确映射来自社区 fork `Annincikee/hass-volvooncall-cn` 的 `BATTERY_CHARGING_STATUS`，12-01 已用小老头真机 + App 截图实测吻合：`0=未知 1=充电中 2=未充电(idle) 3=已充满(completed) 4=充电故障 5=预约充电 6=智能充电 7=放电中`。
+  - 本次补全为完整 8 态，杜绝"未充电被误报为已充满"。
+  - `verify.py` 新增防回退断言，防止 `2=已充满` 再被写回。
+- 无控制入口变化，车实体仍全部 `hidden_by=user` + `device_info=None`。
+
 ## 2.5.6-zjc（2026-12-02）
 
 - **电池实体新增数据新鲜度诊断属性**：`data_updated_at` / `data_source_ok`。

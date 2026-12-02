@@ -22,10 +22,18 @@ BATTERY_SENSORS = [
     "charging_power",
     "battery_energy_consumption",
 ]
+# 2026-12-02 更正：映射来自社区 fork Annincikee/hass-volvooncall-cn 的
+# BATTERY_CHARGING_STATUS（12-01 已用小老头真机 + App 截图实测吻合）。
+# 旧版错把 2 写成"已充满"，实际 2=idle 未充电、3 才是 completed 已充满；
+# 曾导致电量 15% 却报"已充满"的错误播报。
 CHARGING_STATUS_TEXT = {
-    0: "未充电",
+    0: "未知",
     1: "充电中",
-    2: "已充满",
+    2: "未充电",
+    3: "已充满",
+    4: "充电故障",
+    5: "预约充电",
+    6: "智能充电",
     7: "放电中",
 }
 

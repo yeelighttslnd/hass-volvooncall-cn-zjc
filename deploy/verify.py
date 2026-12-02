@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.6-zjc", f"版本号 = 2.5.6-zjc (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.7-zjc", f"版本号 = 2.5.7-zjc (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -88,6 +88,8 @@ def main():
           "新鲜度补丁: sensor.py 暴露 data_updated_at")
     check('_cache_timestamp' in sensor_src and 'BATTERY_SENSORS' in sensor_src,
           "新鲜度补丁: 时间戳取自 _cache_timestamp 且限定电池实体")
+    check("2: \"未充电\"" in sensor_src and "3: \"已充满\"" in sensor_src,
+          "充电状态补丁: chargingStatus 2=未充电/3=已充满（非 2=已充满）")
 
     # 4. 语法编译
     errs = []

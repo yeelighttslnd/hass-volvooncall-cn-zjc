@@ -9,7 +9,7 @@
 ## 这是什么
 
 - **上游**：[idreamshen/hass-volvooncall-cn](https://github.com/idreamshen/hass-volvooncall-cn) v2.5.0，MIT 许可证，2026-01-31 后停更。
-- **本 fork**：当前 `2.5.6-zjc`（显示名 `Volvo On Call CN (ZJC 维护版)`），把现网已跑、真机验证过的 bug 修复固化进发行版，避免 HA/HACS 升级冲掉补丁。
+- **本 fork**：当前 `2.5.7-zjc`（显示名 `Volvo On Call CN (ZJC 维护版)`），把现网已跑、真机验证过的 bug 修复固化进发行版，避免 HA/HACS 升级冲掉补丁。
 - **许可证**：MIT（见 `LICENSE`）。保留原作者 ChenHsingYu 版权声明与原 `codeowners`（`@idreamshen`、`@chliny`），追加维护者 `@yeelighttslnd`。
 
 ## 为什么用这个维护版（比上游多修了什么）
@@ -26,6 +26,7 @@
 | 2.5.4-zjc | 显示名改 ZJC 维护版 | 命名口径（张建仓），无功能变化 |
 | 2.5.5-zjc | 根据 T8 车型新增 7 个电池只读实体（`_bat`） | 电量 / 续航 / 充满剩余时间 / 充电功率 / 平均能耗 / 插枪状态 / 充电状态；仅读取、零控制入口 |
 | 2.5.6-zjc | 电池实体加数据新鲜度属性 | `data_updated_at` / `data_source_ok`：只在真实拉取成功时刷新，缓存回退不刷新，下游可识别陈旧数据；纯只读诊断 |
+| 2.5.7-zjc | 修正充电状态中文映射 | `chargingStatus` 2=未充电(非已充满)、3=已充满；补全 0~7 共 8 态，杜绝电量 15% 却报"已充满" |
 
 > ⚠️ **v2.5.3 起车实体不再挂到 HA 设备**：如果你的用法依赖 HA 设备卡片/设备页去控车，这个版本不再提供该入口（这是有意的安全设计）。通过 **entity_id / service 调用**（含微信网关、自动化、脚本）完全不受影响。
 
