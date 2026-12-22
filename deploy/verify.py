@@ -39,7 +39,7 @@ def main():
     if os.path.isfile(mf):
         m = json.load(open(mf, encoding="utf-8"))
         check(m.get("domain") == "volvooncall_cn", "manifest domain 正确")
-        check(m.get("version") == "2.5.8-zjc", f"版本号 = 2.5.8-zjc (实际 {m.get('version')})")
+        check(m.get("version") == "2.5.9-zjc", f"版本号 = 2.5.9-zjc (实际 {m.get('version')})")
         co = m.get("codeowners", [])
         check("@idreamshen" in co and "@chliny" in co, "保留原作者署名 (MIT 合规)")
         check(PUBLIC_MAINTAINER in co, f"含维护者标记 ({PUBLIC_MAINTAINER})")
@@ -53,7 +53,7 @@ def main():
           "远程启动时间戳补丁在位")
     check("async def _grpc_first" in src, "gRPC 首包函数在位")
     md5 = hashlib.md5(src.encode()).hexdigest() if src else "-"
-    check(md5 == "93f50fda0c22c000da2a2b0f7e659e52", f"volvooncall_cn.py md5 = 93f50fda (实际 {md5})")
+    check(md5 == "7ff46e31aaefacd47275079f8e266e9e", f"volvooncall_cn.py md5 = 7ff46e31 (实际 {md5})")
 
     # 3b. entity_id 小写补丁（2026-11-29，2027.2 起拒绝大写 VIN）
     init_src = open(os.path.join(d, "__init__.py"), encoding="utf-8").read() \
@@ -97,6 +97,16 @@ def main():
     check('self.metaMapKey != "charger_connected"' in binary_src
           and 'data_updated_at' in binary_src and '_cache_timestamp' in binary_src,
           "插枪新鲜度补丁: binary_sensor 仅对 charger_connected 返回新鲜度")
+
+    # 3g. 车机 ERS 拒绝原因（2026-12-23 v2.5.9-zjc）
+    switch_src = open(os.path.join(d, "switch.py"), encoding="utf-8").read() \
+        if os.path.isfile(os.path.join(d, "switch.py")) else ""
+    check("ENGINE_ERROR_TEXT" in src and 'getattr(engine_status, "engineError", 0)' in src
+          and '"engine_error_reason": ENGINE_ERROR_TEXT.get' in src,
+          "ERS拒绝码补丁: _parse_engine_status 解析 engineError 并生成中文原因")
+    check('"engine_error": data.get("engine_error"' in switch_src
+          and '"engine_error_reason": data.get("engine_error_reason"' in switch_src,
+          "ERS拒绝码补丁: switch 暴露 engine_error / engine_error_reason（纯只读）")
 
     # 4. 语法编译
     errs = []

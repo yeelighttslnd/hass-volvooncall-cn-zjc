@@ -41,6 +41,29 @@ from .proto.car_preferences_pb2 import UpdatePreferencesReq, UpdatePreferencesRe
 
 _LOGGER = logging.getLogger(__name__)
 
+# 2026-12-23 v2.5.9-zjc：车机远程启动拒绝原因（proto/engineremotestart.proto EngineErrorType）
+# 旧版 _parse_engine_status 只解析 engineRunningStatus 和两个时间戳，把 engineError 丢了；
+# 车端静默拒绝（如连续 2 次上限）时 HA/日志完全看不到原因。纯只读诊断，零控制入口变化。
+ENGINE_ERROR_TEXT = {
+    0: "未指定",
+    1: "已连续远程启动 2 次，需进车正常发动一次复位",
+    2: "车未上锁",
+    3: "钥匙在车内",
+    4: "车门未关",
+    5: "引擎盖未关",
+    6: "档位不对",
+    7: "车内有人",
+    8: "踏板被踩下",
+    9: "油量过低",
+    10: "电量过低",
+    11: "电量与油量均过低",
+    12: "充电枪已插",
+    13: "发动机冷却液故障",
+    14: "电池冷却液故障",
+    15: "需要保养",
+    16: "其他原因",
+}
+
 GRPC_DIGITALVOLVO_HOST = "cepmobtoken.prod.c3.volvocars.com.cn:443"
 GRPC_LBS_VOLVO_HOST = "cepmobtoken.lbs.prod.c3.volvocars.com.cn:443"
 USER_AGENT = "vca-android/5.53.1 grpc-java-okhttp/1.68.0"
@@ -718,10 +741,13 @@ class Vehicle(object):
             _LOGGER.debug(engine_status)
             
             # Build data dict
+            _err = int(getattr(engine_status, "engineError", 0) or 0)
             data = {
                 "engine_remote_running": (engine_status.engineRunningStatus in (EngineRunningStatus.Starting, EngineRunningStatus.Running)),
                 "engine_remote_start_time": engine_status.engineStartTime.seconds,
                 "engine_remote_end_time": engine_status.engineEndTime.seconds,
+                "engine_error": _err,
+                "engine_error_reason": ENGINE_ERROR_TEXT.get(_err, "未知拒绝码"),
             }
             
             # Set attributes

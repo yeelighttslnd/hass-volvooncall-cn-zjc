@@ -73,7 +73,10 @@ class VolvoEngineSwitch(VolvoSwitchEntity):
         data = self.coordinator.data[self.idx]
         return {
             "remote_start_at": data.get(start_time),
-            "remote_end_at": data.get(end_time)
+            "remote_end_at": data.get(end_time),
+            # 2026-12-23 v2.5.9-zjc：暴露车机 ERS 拒绝码与中文原因（纯只读诊断）
+            "engine_error": data.get("engine_error", 0),
+            "engine_error_reason": data.get("engine_error_reason", ""),
         }
 
 

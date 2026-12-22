@@ -8,6 +8,15 @@
 
 ---
 
+## 2.5.9-zjc（2026-12-23）
+
+- **暴露车机远程启动拒绝原因（`engineError`）**：`proto/engineremotestart.proto` 的 `EngineErrorType` 定义了 16 种车端拒绝码（含 `ExceededMaxAttempt=1` 连续 2 次上限、`ChargerPlugged=12`、`LowFuel=9` 等），但旧版 `_parse_engine_status` 只解析 `engineRunningStatus` 与起止时间戳，把 `engineError` 直接丢弃，导致车端静默拒绝时 HA 和日志里完全看不到原因。
+  - `_parse_engine_status` 新增解析 `engineError`，并附中文原因映射 `ENGINE_ERROR_TEXT`（0~16 共 17 态）。
+  - `switch.*_engine_remote_control` 的 `extra_state_attributes` 新增 `engine_error`（整数拒绝码）与 `engine_error_reason`（中文原因），与原有 `remote_start_at`/`remote_end_at` 并存，不改任何现有实体 ID 与属性语义。
+  - 纯只读诊断，**零控制入口变化**，车实体仍全部 `hidden_by=user` + `device_info=None`。
+  - 消费端可用它把"车端没执行"细化为具体原因（如"已连续远程启动 2 次，需进车正常发动一次复位"）。
+- `verify.py` 新增 2 项防回退断言并更新 md5 基线。
+
 ## 2.5.8-zjc（2026-12-02）
 
 - **插枪状态补数据新鲜度属性**：`charger_connected`（`charger_connected_bat`）此前是唯一没有 `data_updated_at`/`data_source_ok` 的电池实体，下游无法判断插枪状态是否为缓存旧值。本次与 6 个 battery sensor 对齐，同样从 `_cache_timestamp["battery"]` 取时间戳（只在真实拉取成功时刷新，缓存回退不刷新），仅对插枪实体返回，车门/窗/警告等其他 binary_sensor 不受影响。
